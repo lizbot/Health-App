@@ -40,6 +40,11 @@ export default function App() {
     addUser(fields)
   }
 
+  function handleEditUser(id) {
+    if (id !== activeId) switchUser(id)
+    setShowProfile(true)
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <Header
@@ -48,6 +53,7 @@ export default function App() {
         onSwitch={switchUser}
         onAddUser={() => setShowNewUser(true)}
         onDeleteUser={removeUser}
+        onEditUser={handleEditUser}
         onOpenProfile={() => setShowProfile(true)}
         onOpenImport={() => setShowImport(true)}
       />

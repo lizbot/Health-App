@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { UserPlus, Check, Trash2, ChevronDown, Users } from 'lucide-react'
+import { UserPlus, Check, Trash2, ChevronDown, Users, Pencil } from 'lucide-react'
+import { calcAge } from '../utils/ageUtils'
 
 const AVATAR_COLORS = [
   'bg-indigo-500', 'bg-violet-500', 'bg-fuchsia-500', 'bg-rose-500',
@@ -31,7 +32,7 @@ export function Avatar({ user, size = 'md', ring = false }) {
   )
 }
 
-export function UserSwitcher({ users, activeUser, onSwitch, onAddUser, onDeleteUser }) {
+export function UserSwitcher({ users, activeUser, onSwitch, onAddUser, onDeleteUser, onEditUser }) {
   const [open, setOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(null)
   const ref = useRef()
@@ -98,7 +99,7 @@ export function UserSwitcher({ users, activeUser, onSwitch, onAddUser, onDeleteU
                       </p>
                       {user.birthday && (
                         <p className="text-xs text-slate-400">
-                          {new Date().getFullYear() - new Date(user.birthday).getFullYear()} yrs
+                          {calcAge(user.birthday)} yrs
                           {user.goal ? ` · ${user.goal.replace('_', ' ')}` : ''}
                         </p>
                       )}
@@ -106,36 +107,45 @@ export function UserSwitcher({ users, activeUser, onSwitch, onAddUser, onDeleteU
                     {isActive && <Check className="w-4 h-4 text-indigo-500 flex-shrink-0" />}
                   </button>
 
-                  {/* Delete */}
-                  {users.length > 1 && (
-                    deleting ? (
-                      <div className="flex items-center gap-1 flex-shrink-0">
-                        <button
-                          onClick={() => {
-                            onDeleteUser(user.id)
-                            setConfirmDelete(null)
-                            setOpen(false)
-                          }}
-                          className="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-0.5 rounded bg-red-50 border border-red-200"
-                        >
-                          Delete
-                        </button>
-                        <button
-                          onClick={() => setConfirmDelete(null)}
-                          className="text-xs text-slate-500 hover:text-slate-700 px-1.5 py-0.5"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
+                  {/* Edit / Delete */}
+                  {deleting ? (
+                    <div className="flex items-center gap-1 flex-shrink-0">
                       <button
-                        onClick={e => { e.stopPropagation(); setConfirmDelete(user.id) }}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-red-50"
-                        title="Remove user"
+                        onClick={() => {
+                          onDeleteUser(user.id)
+                          setConfirmDelete(null)
+                          setOpen(false)
+                        }}
+                        className="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-0.5 rounded bg-red-50 border border-red-200"
                       >
-                        <Trash2 className="w-3.5 h-3.5 text-slate-400 hover:text-red-500" />
+                        Delete
                       </button>
-                    )
+                      <button
+                        onClick={() => setConfirmDelete(null)}
+                        className="text-xs text-slate-500 hover:text-slate-700 px-1.5 py-0.5"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+                      <button
+                        onClick={e => { e.stopPropagation(); onEditUser(user.id); setOpen(false) }}
+                        className="p-1 rounded hover:bg-indigo-50"
+                        title="Edit profile"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-slate-400 hover:text-indigo-500" />
+                      </button>
+                      {users.length > 1 && (
+                        <button
+                          onClick={e => { e.stopPropagation(); setConfirmDelete(user.id) }}
+                          className="p-1 rounded hover:bg-red-50"
+                          title="Remove user"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-slate-400 hover:text-red-500" />
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               )

@@ -3,7 +3,7 @@ import { HEALTH_GOALS } from '../data/testRecommendations'
 import { calcAge } from '../utils/ageUtils'
 import { UserSwitcher } from './UserSwitcher'
 
-export function Header({ users, activeUser, onSwitch, onAddUser, onDeleteUser, onOpenProfile, onOpenImport }) {
+export function Header({ users, activeUser, onSwitch, onAddUser, onDeleteUser, onEditUser, onOpenProfile, onOpenImport }) {
   const goal = HEALTH_GOALS.find(g => g.id === activeUser?.goal)
   const firstName = activeUser?.firstName?.trim()
   const age = calcAge(activeUser?.birthday)
@@ -48,6 +48,7 @@ export function Header({ users, activeUser, onSwitch, onAddUser, onDeleteUser, o
             onSwitch={onSwitch}
             onAddUser={onAddUser}
             onDeleteUser={onDeleteUser}
+            onEditUser={onEditUser}
           />
 
           <button
